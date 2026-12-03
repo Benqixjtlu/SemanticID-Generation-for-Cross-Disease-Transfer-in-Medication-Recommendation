@@ -4,11 +4,17 @@
 
 本仓库记录硕士论文的研究设计，并用合成病例演示患者划分、药物编号、约束生成和迁移评估。
 
+## 中期答辩
+
+1. 用一份公开病例理解课题，跟着药名走完输入、预测、评分和迁移实验。[中文项目导读](docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md)
+2. 打开单页英文海报。PDF 用于展示或打印，PowerPoint 可编辑，备注区含英文讲稿。[展示 PDF](docs/poster/PSP408_Interim_Poster.pdf) · [可编辑 PowerPoint](docs/poster/PSP408_Interim_Poster.pptx)
+3. 对着海报按时长排练，再抽题模拟评委追问。[逐区讲解、英文讲稿与问答](docs/INTERIM_POSTER_DEFENCE_ZH.md)
+
 ## 目录
 
 | 位置 | 内容 |
 | --- | --- |
-| [goal-objective.md](goal-objective.md) | 原始研究提示词 |
+| [prompts](prompts/) | [原始研究提示词](prompts/goal-objective.md)记录立题要求。在新会话中使用[项目接续提示词](prompts/continue-project-zh.md)，并附上本次想推进的任务。 |
 | [docs](docs/) | [研究蓝图](docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md)、[逐章导读](docs/MASTER_THESIS_BLUEPRINT_READING_GUIDE.md)和 [Poster 文案指南](docs/POSTER_CONTENT_GUIDE.md) |
 | [references/chip2025](references/chip2025/) | CHIP2025 出院用药推荐任务速读 |
 | [references/psp408](references/psp408/) | PSP408 Poster 模板与评分细则 |

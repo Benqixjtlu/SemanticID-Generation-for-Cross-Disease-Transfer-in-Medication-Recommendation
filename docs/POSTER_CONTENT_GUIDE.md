@@ -1,5 +1,7 @@
 # PSP408 Interim Poster Content Guide
 
+The finished poster includes the evaluated synthetic prototype. Open the [presentation PDF](poster/PSP408_Interim_Poster.pdf), [editable PowerPoint](poster/PSP408_Interim_Poster.pptx) or [Chinese defence handbook](INTERIM_POSTER_DEFENCE_ZH.md) for the current presentation. The planning copy below records the earlier study-design stage.
+
 Use the copy below in the supplied portrait template. The project is at the study-design stage. Dataset counts come from the release paper. The model, cohort experiments, and outcomes are proposed. [Dataset paper] [Template] [Marking guide]
 
 ## Header
