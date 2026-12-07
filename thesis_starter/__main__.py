@@ -12,7 +12,7 @@ from .model import PrefixCountModel
 
 
 def show_ids(seed: int) -> None:
-    print("\n[导读第 7–8 章] 药物编码与合法生成")
+    print("\n药物编码与合法生成")
     ids = build_ids()
     permuted = permute_ids(ids, seed=seed)
     for drug, path in ids.items():
@@ -32,7 +32,7 @@ def show_ids(seed: int) -> None:
 
 
 def show_split(split: CohortSplit, budget: int, strict: bool) -> None:
-    print(f"\n[导读第 8.4 章] 患者划分（严格排除共病 {'开启' if strict else '关闭'}）")
+    print(f"\n患者划分（严格排除共病 {'开启' if strict else '关闭'}）")
     partitions = (
         ("源域训练", split.source_train),
         ("目标适配候选池", split.target_pool),
@@ -49,7 +49,7 @@ def show_split(split: CohortSplit, budget: int, strict: bool) -> None:
 
 
 def show_baselines(split: CohortSplit) -> None:
-    print("\n[导读第 11.1 章] 用源队列拟合简单基线")
+    print("\n用源队列拟合简单基线")
     baseline = FrequencyBaseline.fit(split.source_train)
     for name, visits in (("目标测试", split.target_test), ("其他队列测试", split.other_test)):
         assignments = {
@@ -69,7 +69,7 @@ def show_baselines(split: CohortSplit) -> None:
 
 
 def show_transfer(split: CohortSplit, *, budget: int, seed: int, replicates: int) -> None:
-    print("\n[导读第 11.2–11.4 章] 药名集合评分和迁移比较")
+    print("\n药名集合评分和迁移比较")
     manual = score_visit({"A", "C"}, {"B", "C", "D"})
     print(f"  手算例 {{A,C}} 对 {{B,C,D}}  Jaccard {manual.jaccard:.2f}"
           f"  F1 {manual.f1:.2f}  总分 {manual.overall:.3f}")
@@ -77,7 +77,7 @@ def show_transfer(split: CohortSplit, *, budget: int, seed: int, replicates: int
         "rq_target": 0.31, "rq_transfer": 0.43,
         "perm_target": 0.37, "perm_transfer": 0.45,
     })
-    print(f"  导读假设分数  增益差 {guide.transfer:+.2f}  最终分差 {guide.direct:+.2f}")
+    print(f"  手算示例分数  增益差 {guide.transfer:+.2f}  最终分差 {guide.direct:+.2f}")
 
     print(f"\n  下列分数由合成病例与计数模型现场计算（k={budget}）")
     support = split.support(budget)

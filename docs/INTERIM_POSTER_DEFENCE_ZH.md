@@ -37,7 +37,7 @@
 
 先从左到右读两行。两组加了源训练，分数**都下降**。固定残差组少降一点，所以“两个变化之差”是 `−0.160 − (−0.180) ≈ +0.020`。再竖着读右列，两个迁移模型**最终水平之差**是 `0.741 − 0.619 ≈ +0.122`。第一项回答“源训练的影响会随编号改变多少”，第二项回答“两个都经过迁移的模型最后谁高”。用 2,000 次患者级配对重抽得到的增益差 95% 区间约为 [−0.102, +0.137]，这个单种子示例与两种方向都相容。计数模型把源与目标计数直接相加，源患者更多时源模式可能压过目标线索；这是一种待检验的解释。CDrugRed 上的效应方向和幅度仍未知。
 
-面对海报上的单例评分框，从历史药单 `{A,C}` 出发，对照假设预测 `{B,C,D}`。模型漏了 A，多报了 B 和 D。只有 C 重合，共涉及 A、B、C、D 四种药，Jaccard 是 1/4。F1 是两倍的重合数除以两组的大小之和，即 2/5。再看四格表，原型对 49 次就诊分别计分后取平均。49 次就诊来自 48 位患者，因此计算区间时同一人的多次住院要一起重抽。CHIP 的综合分是平均 Jaccard 和平均 F1 的均值，本研究预先聚焦 Jaccard 的迁移增益差。[研究蓝图 §11](MASTER_THESIS_RESEARCH_BLUEPRINT.md#11-experimental-design-and-evaluation)
+面对海报上的单例评分框，从历史药单 `{A,C}` 出发，对照假设预测 `{B,C,D}`。模型漏了 A，多报了 B 和 D。只有 C 重合，共涉及 A、B、C、D 四种药，Jaccard 是 1/4。F1 是两倍的重合数除以两组的大小之和，即 2/5。再看四格表，原型对 49 次就诊分别计分后取平均。49 次就诊来自 48 位患者，因此计算区间时同一人的多次住院要一起重抽。CHIP 的综合分是平均 Jaccard 和平均 F1 的均值，本研究预先聚焦 Jaccard 的迁移增益差。[项目蓝图中的评分与迁移比较](MASTER_THESIS_RESEARCH_BLUEPRINT.md)
 
 ## 二　五分钟内可以直接练的英文讲稿
 
@@ -86,7 +86,7 @@
 | What if the hierarchy looks sensible but scores do not improve? | *That would support a descriptive grouping while leaving the predictive benefit unconfirmed.* | 分层看源域少见药、同前缀错药、预测药数。即使两种药相近，互换一个目录名仍会同时产生一个漏报和一个多报。 |
 | What evidence have you personally checked? | *The synthetic prototype passes nineteen tests. All sixteen possible sets of the four fictional drugs round-trip under both mappings.* | 如果现场问具体例子，可讲 A、B 的末位消歧或多次就诊跟随同一患者。合成计数模型能验证流程，真实目录、训练好的 RQ-VAE、LLM 在 CDrugRed 上的结论仍待正式实验。可在答辩前亲自运行演示再用第一人称讲操作经历。 |
 | What if you cannot get the data, or the target group is too small? | *These are two different decision points. Access comes first, then feasibility within the approved data.* | 无授权时用合成材料验证流程，与导师商定获准数据来源后重新界定任务。若已有获准数据、只是主诊断队列不足，可做混合队列低标注实验；其结论限于编码和样本效率。 |
-| What milestones come after approval? | *First I will audit the labels and cohort sizes and establish a classifier baseline. Only then will I freeze the codes and run the transfer comparison.* | 蓝图将获准后第 1–2 周留给审计和基线，第 3–4 周留给目录编码和最小生成模型，第 5–7 周给核心四臂，第 8–10 周做错误分析和论文整理。这是取数之后的工作量估计，先用真实人数和算力试跑检查可行性。 |
+| What milestones come after approval? | *First I will audit the labels and cohort sizes and establish a classifier baseline. Only then will I freeze the codes and run the transfer comparison.* | 中期计划将获准后第 1–2 周留给审计和基线，第 3–4 周留给目录编码和最小生成模型，第 5–7 周给核心四臂，第 8–10 周做错误分析和论文整理。这是取数之后的工作量估计，先用真实人数和算力试跑检查可行性。 |
 | Would a high score make the system safe to prescribe with? | *A high score would show closer agreement with recorded prescriptions in this evaluation.* | 药名重合无法评估适宜性、剂量、用药相互作用或患者结局。单中心回顾性样本也限定了外推范围。 |
 
 ## 四　按 PSP408 评分要求排练

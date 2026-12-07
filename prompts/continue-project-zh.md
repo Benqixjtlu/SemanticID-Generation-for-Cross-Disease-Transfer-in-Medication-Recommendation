@@ -15,8 +15,8 @@
 | 我正在做什么 | 优先使用的材料 |
 | --- | --- |
 | 从基础串起整个项目 | `docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md`。用一条 CDrugRed 公开病例贯穿字段、标签、队列、预测和评分，末尾有复现命令及自测。 |
-| 核对研究设计和技术选择 | `docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md` 及 `docs/MASTER_THESIS_BLUEPRINT_READING_GUIDE.md`。前者含研究问题、对照、评估和实施路线；后者帮助逐章理解。 |
-| 查看或修改中期展示成品 | `docs/poster/PSP408_Interim_Poster.pptx` 是可编辑单页英文成品，备注区收录英文讲稿；同目录同名 PDF 用于展示或打印。`docs/POSTER_CONTENT_GUIDE.md` 是早期策划稿。 |
+| 核对研究设计和技术选择 | `docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md` 用中文串起数据、编号、预测与四组实验，是理解整体研究设计的入口。 |
+| 查看或修改中期展示成品 | `docs/poster/PSP408_Interim_Poster.pptx` 是可编辑单页英文成品，备注区收录英文讲稿。同目录同名 PDF 用于展示或打印。 |
 | 排练和应对追问 | `docs/INTERIM_POSTER_DEFENCE_ZH.md` 含逐区中文解释、约 405 词的分段英文讲稿、30 秒备用稿、13 道模拟问答及评分对照。 |
 | 核对原始要求 | `references/psp408/` 中的评分 PDF 和旧版 PPT 模板；`references/chip2025/` 中的赛事速读。海报为单页，讲述最多 5 分钟，随后 10–15 分钟问答。内容、设计、讲述、问答分别占 40%、20%、20%、20%。 |
 | 运行已实现的流程 | `thesis_starter/README.md`、`thesis_starter/__main__.py` 及同目录模块和测试。它们演示患者划分、残差编码、路径置换、约束解码、简单基线和迁移评分。 |

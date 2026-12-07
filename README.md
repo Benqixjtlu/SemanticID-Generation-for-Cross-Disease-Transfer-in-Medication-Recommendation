@@ -4,6 +4,8 @@
 
 本仓库记录硕士论文的研究设计，并用合成病例演示患者划分、药物编号、约束生成和迁移评估。
 
+第一次了解课题，可以从公开病例读到四组迁移实验。[毕业课题项目蓝图](docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md)
+
 ## 中期答辩
 
 1. 用一份公开病例理解课题，跟着药名走完输入、预测、评分和迁移实验。[中文项目导读](docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md)
@@ -15,7 +17,7 @@
 | 位置 | 内容 |
 | --- | --- |
 | [prompts](prompts/) | [原始研究提示词](prompts/goal-objective.md)记录立题要求。在新会话中使用[项目接续提示词](prompts/continue-project-zh.md)，并附上本次想推进的任务。 |
-| [docs](docs/) | [研究蓝图](docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md)、[逐章导读](docs/MASTER_THESIS_BLUEPRINT_READING_GUIDE.md)和 [Poster 文案指南](docs/POSTER_CONTENT_GUIDE.md) |
+| [docs](docs/) | [项目蓝图](docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md)、[中期项目导读](docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md)和[海报成品](docs/poster/) |
 | [references/chip2025](references/chip2025/) | CHIP2025 出院用药推荐任务速读 |
 | [references/psp408](references/psp408/) | PSP408 Poster 模板与评分细则 |
 | [thesis_starter](thesis_starter/) | Python 教学代码、测试和[代码学习指南](thesis_starter/README.md) |
