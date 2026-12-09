@@ -12,7 +12,8 @@
 | 中部左侧的 BGE | 从药名“甲钴胺”读到分词，再看 512 维向量的开头 | BGE 是冻结的文本嵌入模型。词表里的整数帮助模型找到每个字的初始表示。模型结合整条描述，最后用 512 个小数表示一种药。 |
 | 中部右侧的 RQ-VAE | 顺着 116、36、6 读剩余量，再看第三层代表如何从 10 调到 7 | 上半例解释怎样选码，下半例解释怎样学习。把挑中的代表加起来还原输入，和原向量比较，误差提供训练信号。这里的一维数值是教学示例。 |
 | 方法区底部 | 按后缀查回唯一药名，再从患者病历走向预测药单 | 固定全目录的“药名 ↔ 编号”表。训练 Qwen 时才用到患者病历和历史药单。测试时，它沿合法路径生成并查回药名。 |
-| 下部四格与下一步 | 先横读每一行，再比较两行的增益 | 同一棵树、两种药名分配；同一批目标训练患者，两种训练方式。四格都是待测实验条件。先归并主诊断名称、数清患者，再定目标组和预算。 |
+| 左下实验区 | 先用手指从 A 移到 B，再从 C 移到 D | 假设目标是 2 型糖尿病，32 位训练患者每人至少有一次住院以它为主诊断。四个模型都用这同一批人的目标住院。B 和 D 先学其他患者的病例。第二行把完整编号重新分给药名。四个模型最后都预测另一批目标患者的同一批住院。 |
+| 右下结论区 | 先说两项实验各能回答什么，再指向三项后续分析 | 先学其他病组后，如果目标病组的药单预测更准，说明这些病例对它有帮助。如果保留原编号比打乱编号带来的提升更大，说明哪些药共享编号开头可能影响迁移。接下来在人数足够的诊断组中改变标注人数，每个病组始终用同一批留出住院评分。再按药物在训练中出现的频次比较找回率，查模型是否照抄既往用药，或误选了同前缀的药。最后用独立的 ATC 药物分类验证编号，分别统计原编号与打乱编号中，共享前缀的可匹配药对有多大比例属于同一类，同时报告 651 种药中有多少能匹配到 ATC。 |
 
 ### 用两个数字解释结果
 
@@ -27,7 +28,7 @@
 
 ## 五分钟英文讲稿
 
-全文 429 个英文词。按每分钟 100 词约需 4 分 17 秒，可留半分钟指图和停顿。PowerPoint 的单页备注收录同一份讲稿。
+全文 435 个英文词。按每分钟 100 词约需 4 分 21 秒，可留半分钟指图和停顿。PowerPoint 的单页备注收录同一份讲稿。
 
 **0:00–0:40　从公开病例问起，指向左上**
 
@@ -45,13 +46,13 @@
 
 > On the left, BGE reads a drug name and represents it with 512 numbers. Its weights stay fixed. On the right, we train a smaller model to reconstruct those numbers. It picks a rough match, then picks another entry for what remains. In the example, two drugs need six and eight at the last step. Moving their shared entry from ten to seven reduces the error for both. After training, the selected entry numbers form a drug code. A suffix resolves ties. Qwen then learns to predict these codes from a patient record and returns the corresponding drug names.
 
-**3:15–4:12　横读四格，解释为什么要打乱路径**
+**3:15–4:12　用同一批 32 人横读 A、B、C、D**
 
-> Now look across the two rows. In one row the drug names keep their learned paths. In the other I shuffle complete paths among drugs, keeping the tree intact. For each row, one model trains on target patients alone. The other first learns from other diagnosis groups, then sees exactly the same target patients. All four models face the same held-out target stays. I compare the change across each row, then ask whether the learned mapping gained more.
+> Suppose we select 32 training patients who each had a stay with type 2 diabetes as the primary diagnosis. A learns from their diabetes stays. B first learns from other patients with other diagnoses, then from those same 32. For C and D, I shuffle whole codes among medicines and repeat both runs. All four predict the same stays from a separate set of diabetes patients. How much does B gain over A? Does that gain exceed what we see after shuffling?
 
-**4:12–4:45　说清下一项决定与结论边界**
+**4:12–4:45　收束到两个研究问题，再指向长期验证**
 
-> My next step is to resolve diagnosis name variants and count eligible patients before choosing a target group. Thirty-two patients is one possible training budget. The real results today establish a text baseline at one hospital. Whether shared drug codes improve transfer is the question the four experiments will answer.
+> Does training on other diagnoses help when target labels are scarce, and does that gain depend on which medicines share a prefix? I’ll compare training budgets on the same test patients, check which drugs were missed or confused, and see whether shared prefixes match drug classes more often than shuffled codes do.
 
 ### 只剩 30 秒时
 
