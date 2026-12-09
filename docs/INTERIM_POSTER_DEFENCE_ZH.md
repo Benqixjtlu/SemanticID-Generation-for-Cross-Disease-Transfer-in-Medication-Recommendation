@@ -9,8 +9,9 @@
 | 标题下的 Abstract | 从“病史提到的药，出院时一定会带吗？”讲到药物怎样编号、怎样检验共享编号的作用 | 缬沙坦的例子解释了为什么要从整份病历判断本次药单。接着讲项目设计：让相近药物共享编号开头，比较其他病组的病例能否帮到样本较少的目标病组，再打乱编号做对照。 |
 | 左上的患者划分 | 从有标签的 1,910 人、3,602 次住院沿色带读到三个去向 | 同一个人的全部就诊一起移动。以人为单位，70% 用来学，10% 用来选设置，20% 用来评分。A 榜没有公开药单，单独留存。 |
 | 右上的实测结果 | 每项指标先看高频药，再看病历文本分类器 | 两者都在同一批 382 位留出患者、730 次住院上评分。即使每次都报最常见的十种药也会命中一些，按病历逐药打分更准。 |
-| 中部方法图左侧 | 从药名沿着目录走到编码。对比 A 与 B 的前三步和后缀 | 前缀相同意味着模型为两种药学习同一段输出。后缀让最终结果能查回一个具体药名。真实药物学到怎样的分组要单独验证。 |
-| 中部方法图右侧 | 从病历和历史答案走到训练，再沿合法路径走回药名 | 训练时可以看本条训练样本的正确序列。预测新病历时模型自己走下一步。走完一味药才可以停止，最后按去重后的标准药名评分。 |
+| 中部左侧的 BGE | 从药名“甲钴胺”读到分词，再看 512 维向量的开头 | BGE 是冻结的文本嵌入模型。词表里的整数帮助模型找到每个字的初始表示。模型结合整条描述，最后用 512 个小数表示一种药。 |
+| 中部右侧的 RQ-VAE | 顺着 116、36、6 读剩余量，再看第三层代表如何从 10 调到 7 | 上半例解释怎样选码，下半例解释怎样学习。把挑中的代表加起来还原输入，和原向量比较，误差提供训练信号。这里的一维数值是教学示例。 |
+| 方法区底部 | 按后缀查回唯一药名，再从患者病历走向预测药单 | 固定全目录的“药名 ↔ 编号”表。训练 Qwen 时才用到患者病历和历史药单。测试时，它沿合法路径生成并查回药名。 |
 | 下部四格与下一步 | 先横读每一行，再比较两行的增益 | 同一棵树、两种药名分配；同一批目标训练患者，两种训练方式。四格都是待测实验条件。先归并主诊断名称、数清患者，再定目标组和预算。 |
 
 ### 用两个数字解释结果
@@ -26,7 +27,7 @@
 
 ## 五分钟英文讲稿
 
-全文 427 个英文词。按每分钟 100 词约需 4 分 16 秒，可留半分钟指图和停顿。PowerPoint 的单页备注收录同一份讲稿。
+全文 429 个英文词。按每分钟 100 词约需 4 分 17 秒，可留半分钟指图和停顿。PowerPoint 的单页备注收录同一份讲稿。
 
 **0:00–0:40　从公开病例问起，指向左上**
 
@@ -42,7 +43,7 @@
 
 **2:12–3:15　从左往右走一遍方法图**
 
-> The proposed method has two inputs. On the left, a text encoder represents each catalogue drug. A residual quantizer first picks a coarse code, then encodes what the earlier steps missed. Follow drugs A and B. They share the first three choices, and a suffix distinguishes them. On the right, a language model learns to predict these codes from a hospital record. During generation it can only follow catalogue branches. Each completed path maps back to a standard drug name. I will also check whether drugs sharing a prefix belong to the same independently assigned drug class.
+> On the left, BGE reads a drug name and represents it with 512 numbers. Its weights stay fixed. On the right, we train a smaller model to reconstruct those numbers. It picks a rough match, then picks another entry for what remains. In the example, two drugs need six and eight at the last step. Moving their shared entry from ten to seven reduces the error for both. After training, the selected entry numbers form a drug code. A suffix resolves ties. Qwen then learns to predict these codes from a patient record and returns the corresponding drug names.
 
 **3:15–4:12　横读四格，解释为什么要打乱路径**
 
@@ -66,6 +67,8 @@
 | How did you choose ten drugs and the threshold? | I chose both settings using validation composite scores. | 内部训练集学习词表、频数和回归权重，验证集比较候选设置，测试集仅用于固定设置后的评价。 |
 | Why does text do better, and where does it fail? | The text model can vary its predictions with the record. | 高频法对所有人输出相同。35 种测试药在内部训练标签中一次都没有出现，文本模型还有 41 次输出为空。总体差不能告诉我们哪个诊断或词造成提升。 |
 | What does “semantic” mean here? | It is a hypothesis about shared drug descriptions. | 药物标准名加可用且允许使用的成分经 BGE 得到向量。逐级编码其剩余差异。用独立 ATC 分类检查共享前缀的药对，同时报告能可靠映射的目录比例。 |
+| How does BGE turn a name into 512 numbers? | The tokenizer looks up the text pieces, and a frozen Transformer combines their information. | 取最后一层开头的 `[CLS]` 表示并做长度归一化。512 是所选中文 small 版本的输出维度。分词编号、512 个小数、后续学出的药物 Semantic ID 各自用途不同。 |
+| What trains the RQ-VAE if you give it no patient labels? | The original drug vector is the reconstruction target. | 编码器压缩输入，在各层残差上选代表，解码器从这些代表的和重建原输入。重建误差与量化训练项共同提供信号。海报用 116 和 118 的手算例解释为什么代表值会移动。 |
 | Why use a suffix and a constrained decoder? | Each finished sequence must resolve to exactly one catalogue entry. | 两种药可能选中相同量化码，后缀使其可逆。词典树只允许合法下一步，换药或停止都发生在完整药物边界。合法药名仍有可能预测错。 |
 | Why shuffle whole paths? | The shuffle keeps the tree and changes which drugs share prefixes. | 只把所有树节点改名，会保留药与药的分组关系。完整路径重分后，树形、可用路径数、长度仍一致。用同骨干直接生成药名和每药单一编号可再检验其他替代解释。 |
 | Why thirty-two, and which disease is the target? | The target budget will follow the cohort audit. | 32 来自早期少样本举例和合成程序。严格原样匹配训练主诊断，“2型糖尿病”有 181 人，“高血压”有 11 人；同义名称尚待归并。目标训练、验证、独立测试各需核对人数。 |
