@@ -1,0 +1,4 @@
+# Real-data baseline environment, verified with CPython 3.14.10 on Windows.
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1

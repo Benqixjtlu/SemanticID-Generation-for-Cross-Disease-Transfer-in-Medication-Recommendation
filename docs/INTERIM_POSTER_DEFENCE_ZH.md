@@ -1,103 +1,80 @@
 # PSP408 中期海报答辩手册
 
-**离开海报也能说清的一句话**　我想知道，在一种主诊断只有少数患者提供训练标签时，把相关药物编成有共同开头的短编号，能否让模型更好地利用其他主诊断患者的病历，预测历史出院处方上的药名集合。
+现场开头可以问评委一个很具体的问题：**如果病史提到一种药，它就一定出现在本次出院药单里吗？** 接下来用真实病例说明预测目标，用真实留出患者的结果说明已做的工作，再画着药物路径解释论文希望多回答什么。[英文海报 PDF](poster/PSP408_Interim_Poster.pdf) · [PowerPoint 与英文备注](poster/PSP408_Interim_Poster.pptx) · [完整蓝图](MASTER_THESIS_RESEARCH_BLUEPRINT.md)
 
-对应的英文可以这样开口。*Can a model use what it learns from other diagnosis groups to predict discharge medications for a group with just thirty-two labelled patients? My experiment tests whether the way we encode drug names makes a difference.*
+## 第一遍练习，顺着海报读图
 
-第一次准备可以先读[课题入门导读](INTERIM_PROJECT_WALKTHROUGH_ZH.md)，再打开[单页海报 PDF](poster/PSP408_Interim_Poster.pdf)，沿下面的顺序指图。彩排时记住五件事。**预测什么 → 为什么共享 → 怎么公平比较 → 现在有哪些证据 → 下一步怎样决定。** 修改文字可打开[可编辑 PowerPoint](poster/PSP408_Interim_Poster.pptx)。
-
-## 一　对着海报怎样讲
-
-| 看哪里 | 你要让评委听懂什么 | 适合当场做的一个动作 |
+| 指向哪里 | 眼睛跟着什么走 | 讲完后，评委应该知道什么 |
 | --- | --- | --- |
-| 标题和摘要 | 长标题里有三个角色。药物是被编码的对象，中文病历是模型读取的输入，出院药名集合是预测结果。 | 先看评委，用开头的问题代替朗读全标题。说到 “thirty-two” 时稍停。 |
-| 左上 Introduction | 一个人可能住院几次，一次住院可能开多种出院药。已发表的 CDrugRed 汇总给出 3,190 位患者、5,894 次住院、651 种目录药物。实际可用的目标队列人数要获准取数后按人清点。 | 指一次数据出处。用“先看编号本身有没有意义，再看它是否改变跨组迁移”区分两个研究问题。 |
-| 左下 Methodology | 上半块 *Build the medication catalogue* 给目录内每种药编路径，下半块 *Predict the set* 才轮到患者的病历。 | 在树上顺着数字 2 走到 Drug A，再从同一个 2 走到 Drug C。然后指向树下方的文字，讲一份新病历怎样借用这本编号字典。 |
-| 方法中的共享前缀和对照 | 两种药如果开头相同，训练时它们都为预测这个开头提供例子。后面的编号再区分具体药名。要知道这个分组有用，就保留整棵树，把药名重新分给原有路径。 | 想象指着两条同一开头的路，对评委说 “Same paths, different drugs at the leaves.” 叶子就是路径尽头。 |
-| 右上 Results and Discussion | 19 项测试及四格 Jaccard 表来自合成教学原型。两种编号各有“只用目标患者”和“先用源患者再用相同目标患者”两条训练路线。 | 对同种编号先横向比两种训练的分差，再对两种编号比增益。最后单独比较两个迁移模型的最终分数。 |
-| 右下 Conclusion and Future Work | 中期可以交付评估设计与可运行教学原型。下一步是确认授权、清点合格患者、清查处方泄漏、建立文本分类基线，才能决定跨队列比较是否可做。 | 把手放下，看着评委说出这个决策条件和备用研究问题，再结束。 |
-| 页脚 Selected References | [1] CDrugRed 提供人数、就诊数和目录规模，[2] 赛事总结提供端点与计分依据，[3] 展示以离散路径生成推荐结果的先例，[4] 将残差量化用于医学概念表示。 | 正常陈述时一带而过，评委问“这个数字是谁测的”或“方法来自哪里”时再指回相应来源。 |
+| 标题下的 Abstract | 从“病史提到的药，出院时一定会带吗？”讲到药物怎样编号、怎样检验共享编号的作用 | 缬沙坦的例子解释了为什么要从整份病历判断本次药单。接着讲项目设计：让相近药物共享编号开头，比较其他病组的病例能否帮到样本较少的目标病组，再打乱编号做对照。 |
+| 左上的患者划分 | 从有标签的 1,910 人、3,602 次住院沿色带读到三个去向 | 同一个人的全部就诊一起移动。以人为单位，70% 用来学，10% 用来选设置，20% 用来评分。A 榜没有公开药单，单独留存。 |
+| 右上的实测结果 | 每项指标先看高频药，再看病历文本分类器 | 两者都在同一批 382 位留出患者、730 次住院上评分。即使每次都报最常见的十种药也会命中一些，按病历逐药打分更准。 |
+| 中部方法图左侧 | 从药名沿着目录走到编码。对比 A 与 B 的前三步和后缀 | 前缀相同意味着模型为两种药学习同一段输出。后缀让最终结果能查回一个具体药名。真实药物学到怎样的分组要单独验证。 |
+| 中部方法图右侧 | 从病历和历史答案走到训练，再沿合法路径走回药名 | 训练时可以看本条训练样本的正确序列。预测新病历时模型自己走下一步。走完一味药才可以停止，最后按去重后的标准药名评分。 |
+| 下部四格与下一步 | 先横读每一行，再比较两行的增益 | 同一棵树、两种药名分配；同一批目标训练患者，两种训练方式。四格都是待测实验条件。先归并主诊断名称、数清患者，再定目标组和预算。 |
 
-### 从方法图走一遍虚构病例
+### 用两个数字解释结果
 
-先用真实材料解释为什么需要预测。海报左上提到一份 CDrugRed 公开病例。病史提到既往使用缬沙坦，作者列出的六种出院药里却没有它。若把病历里出现的每个药都抄下来，就会多报一种。这里能从论文核实的是两个字段写了什么；医生为何这样开药，表中没有交代。下方的树和评分框再用字母演示具体算法步骤。[CDrugRed 数据论文 v1，表 4](https://arxiv.org/pdf/2510.21084v1#page=17)
+内部测试每次住院独立计分。若记录为 `{A,C}`，假设模型给出 `{B,C,D}`，交集有 C 一个，合起来有四种，所以 Jaccard 是 1/4。F1 是两倍命中数除以两张药单长度之和，即 2/5。先分别对 730 次住院取均值，再把平均 Jaccard 和平均 F1 取算术平均，就得到海报里的 composite。一次住院不论药单长短，在最终平均中权重相同。
 
-图里的 A、B 代表两种虚构药。教学码本给 A 的路径是 `2·7·4·0`，给 B 的路径是 `2·7·4·1`。前三段逐步近似目录向量，最后一段让具体药物可唯一反查。教学程序里有位虚构患者 P12，这次住院 V121 的历史药单为 `{A,C}`，写成训练答案就是 A 的路径、C 的路径、停止。预测时模型只能看到允许的病历线索。评分框假设它依次输出 B、C、D 再停止。三条路径都能在目录中查到，揭开历史药单却只有 C 命中。这里的预测为讲解打分而设。
-
-**两个很容易被追问的细节。** “语义”指药品目录信息可能产生有用的分组，组内药物能否共享信号仍需验证。可以将共享前缀的药对交给独立的药物分类体系 ATC 检验，报告能高置信度映射的比例。“合法”只保证模型挑到了目录内的具体药名；病人是否应该服用还需要剂量、适应证、禁忌及医生判断等额外证据。
-
-### 照着右上角的真实合成运行读数
-
-海报表中四个数来自**同一次合成数据运行**，用固定的一维残差码本和读文本提示的计数模型。种子为 42，适配用 32 名虚构目标患者，测试用另外 48 名，共有 49 次合格测试就诊。四种虚构药有 16 个可能集合（含空集），在两套编码下都能完整走一遍“集合 → 路径 → 原集合”。19 项单元测试覆盖了这个往返过程，以及患者隔离、非法路径和计分等规则。这些检查能帮助定位程序错误，Jaccard 表则记录模型在这一批虚构病例上的表现。[教学原型与复现命令](../thesis_starter/README.md)
-
-| 合成运行中的编号 | 仅用 32 名目标患者 | 先用源患者，再用同样的 32 人 | 加入源训练的变化 |
+| 固定后进入测试的设置 | 平均 Jaccard | 平均 F1 | 综合分 |
 | --- | ---: | ---: | ---: |
-| 固定残差码 | 0.901 | 0.741 | −0.160 |
-| 同树置换码 | 0.799 | 0.619 | −0.180 |
+| 从内部训练药单数频次，每次报相同的前 10 种 | 0.1207 | 0.2003 | 0.1605 |
+| 用病历的 2–4 字符片段做 TF–IDF，逐药逻辑回归，统一阈值 0.15 | 0.2393 | 0.3487 | 0.2940 |
 
-先从左到右读两行。两组加了源训练，分数**都下降**。固定残差组少降一点，所以“两个变化之差”是 `−0.160 − (−0.180) ≈ +0.020`。再竖着读右列，两个迁移模型**最终水平之差**是 `0.741 − 0.619 ≈ +0.122`。第一项回答“源训练的影响会随编号改变多少”，第二项回答“两个都经过迁移的模型最后谁高”。用 2,000 次患者级配对重抽得到的增益差 95% 区间约为 [−0.102, +0.137]，这个单种子示例与两种方向都相容。计数模型把源与目标计数直接相加，源患者更多时源模式可能压过目标线索；这是一种待检验的解释。CDrugRed 上的效应方向和幅度仍未知。
+综合分绝对差约 **+0.1336**，由未四舍五入的两个分数相减得到。0.2940 是集合指标，不能读成“29.4% 的病人开药正确”。测试中有 35 种药、61 个标签事件从未在内部训练标签中出现。文本模型有 41 次给出空药单，全部计入评分。现在可以说，**在这一次患者划分下，病历文字提供了超过药物总体频次的预测信息**。两种基线都没有用语义编号。完整分母与复核入口见蓝图第二节。[真实数据与基线](MASTER_THESIS_RESEARCH_BLUEPRINT.md)
 
-面对海报上的单例评分框，从历史药单 `{A,C}` 出发，对照假设预测 `{B,C,D}`。模型漏了 A，多报了 B 和 D。只有 C 重合，共涉及 A、B、C、D 四种药，Jaccard 是 1/4。F1 是两倍的重合数除以两组的大小之和，即 2/5。再看四格表，原型对 49 次就诊分别计分后取平均。49 次就诊来自 48 位患者，因此计算区间时同一人的多次住院要一起重抽。CHIP 的综合分是平均 Jaccard 和平均 F1 的均值，本研究预先聚焦 Jaccard 的迁移增益差。[项目蓝图中的评分与迁移比较](MASTER_THESIS_RESEARCH_BLUEPRINT.md)
+## 五分钟英文讲稿
 
-## 二　五分钟内可以直接练的英文讲稿
+全文 427 个英文词。按每分钟 100 词约需 4 分 16 秒，可留半分钟指图和停顿。PowerPoint 的单页备注收录同一份讲稿。
 
-下列时间是排练目标。正文约 405 个英文词，每分钟约 90 词需四分半钟，另留半分钟指图和停顿。PowerPoint 备注区也收录了这份讲稿。先通读，再用每段的小标题复述。被提醒只剩半分钟时，直接讲最后一段中的进展、下一步和结论。
+**0:00–0:40　从公开病例问起，指向左上**
 
-**0:00–0:45　把研究问题交给听众**
+> In one published CDrugRed case, the history mentions valsartan, yet none of the six drugs recorded at discharge is valsartan. Copying every drug mention would add an error. My task is to recover the recorded medication set for each stay. My research question is whether learning a shared code for related drugs can help a model learn across diagnosis groups.
 
-> Imagine that we have records for many patients with one primary diagnosis, but only a few labelled patients with another. Can the first group help us predict the drugs recorded at discharge for the second? My project asks whether the way we encode a medication can change how much the model learns across these groups.
+**0:40–1:25　沿着色带说明为什么分患者**
 
-**0:45–1:20　说明数据和预测终点**
+> I started with the labelled competition file. It contains 3,602 stays from 1,910 patients. One patient can return several times, so I kept all stays for each person together. I used 70 percent of patients for training, 10 percent for validation and 20 percent for testing. The model reads the discharge diagnoses and the history of present illness. I keep the recorded drug list separately as the answer.
 
-> CDrugRed reports 5,894 stays from 3,190 patients, with 651 medications. In one published record, the history mentions valsartan, but the six discharge drugs do not include it. Simply copying every mention would make a mistake. We predict the recorded set for each stay. Clinical suitability is a separate question.
+**1:25–2:12　指向两条基线在同一批患者上的结果**
 
-**1:20–2:15　用两个输入解释方法**
+> The first baseline predicts the ten most frequent training drugs for everyone. The second reads short character sequences in the Chinese record and scores each drug. Validation determined how many drugs to report or where to set the threshold. On the same 730 test stays, their composite scores were 0.1605 and 0.2940. This tells us how much a simple text model can recover on this split. It gives the proposed model a concrete comparison.
 
-> Follow the two inputs here. First, we take a medication name and its ingredients where available. A method called residual quantization turns its text representation into a short sequence. Each step represents information left over from the previous step. Two drugs can share the start of their codes and still have different endings. Second, a Chinese language model reads the screened hospital record and generates codes. At each step, it can only continue along a valid catalogue path. A completed path gives us one specific drug name.
+**2:12–3:15　从左往右走一遍方法图**
 
-**2:15–3:12　让评委看到实验为什么公平**
+> The proposed method has two inputs. On the left, a text encoder represents each catalogue drug. A residual quantizer first picks a coarse code, then encodes what the earlier steps missed. Follow drugs A and B. They share the first three choices, and a suffix distinguishes them. On the right, a language model learns to predict these codes from a hospital record. During generation it can only follow catalogue branches. Each completed path maps back to a standard drug name. I will also check whether drugs sharing a prefix belong to the same independently assigned drug class.
 
-> To test whether the grouping matters, we keep the same paths and randomly reassign drug names to them. For each mapping we train two models. One learns from thirty-two labelled target patients. The other first trains on other diagnosis groups, then adapts using exactly the same thirty-two patients. All four models are tested on the same separate target patients. We group all visits from a patient together and screen the text for copied discharge prescriptions.
+**3:15–4:12　横读四格，解释为什么要打乱路径**
 
-**3:12–4:00　解释怎样判断有效**
+> Now look across the two rows. In one row the drug names keep their learned paths. In the other I shuffle complete paths among drugs, keeping the tree intact. For each row, one model trains on target patients alone. The other first learns from other diagnosis groups, then sees exactly the same target patients. All four models face the same held-out target stays. I compare the change across each row, then ask whether the learned mapping gained more.
 
-> Jaccard measures the overlap between two drug sets. The four scores here come from fictional records and a simple count model. Both rows get worse after source training. The fixed-code row drops a little less, so the difference between the drops is positive, about point zero two. Its patient-level interval crosses zero. This example taught me to read all four scores before interpreting the difference. Clinical performance remains an open question.
+**4:12–4:45　说清下一项决定与结论边界**
 
-**4:00–4:40　报告进展、一个反思和下一步**
+> My next step is to resolve diagnosis name variants and count eligible patients before choosing a target group. Thirty-two patients is one possible training budget. The real results today establish a text baseline at one hospital. Whether shared drug codes improve transfer is the question the four experiments will answer.
 
-> The prototype passes nineteen tests, including checks that every possible set of the four fictional drugs can be encoded and decoded. My next milestone is to confirm data access, count eligible patients, and establish a simple text classification baseline. If the target group is too small for a separate test, I will study low-label prediction in the pooled cohort. The cross-diagnosis question would then remain open. Thank you.
+### 只剩 30 秒时
 
-**30 秒备用稿**　*Can shared drug codes help us predict recorded discharge medications across diagnosis groups? I will compare learned and shuffled codes using the same thirty-two labelled target patients. The prototype runs on fictional records. The next step is to verify data access and count eligible patients.*
+> I predict the drugs recorded at discharge from a Chinese hospital record. On 730 held-out stays, a text classifier scored 0.2940 against 0.1605 for common drugs. Next I will give drugs shared code prefixes, shuffle whole paths as a control, and compare how much each mapping gains from training on other diagnosis groups. All four models will use the same target patients.
 
-## 三　应对 10–15 分钟评委提问
+## 评委可能怎样追问
 
-每题先答第一句英文。若老师继续追问，再用中文要点组织下一句。遇到实际尚未核实的事情，直接说目前证据能支持哪一步，然后说准备用什么检查来回答。
-
-| 评委可能怎么问 | 可直接使用的英文开头 | 追问时展开的事实与理由 |
+| 评委的问题 | 英文答句开头 | 继续追问时用什么解释 |
 | --- | --- | --- |
-| What is new here? | *The contribution is a controlled test of medication output codes for transfer between diagnosis cohorts in Chinese discharge records.* | 生成式推荐和残差量化已有先例。自己的贡献是定义这个可证伪问题，保持树和骨干可比，观察哪些标签或条件受益。 |
-| What exactly is “cross-disease”? | *The source and target are groups defined by primary diagnosis within one hospital.* | 某人只要有符合目标主诊断的就诊就移出源训练。次诊断和既往史仍会造成重叠，另做严格排除分析。异院推广需要外部数据。 |
-| Why use thirty-two patients? | *Thirty-two is a prespecified low-label budget, and cohort feasibility still needs to be checked.* | 这是假设检验的预设条件，单位是有标签患者。用于目标调参的标注也计入。若人数允许，用 8、16、64 人作补充曲线，0 人只比较源模型。 |
-| Why use an LLM at all? | *The language model lets us test sequential, shared outputs while reading the same clinical text in each arm.* | 字符 TF–IDF 多标签分类器可更便宜地完成同一任务；单药单 token 的同骨干模型也能衡量多步生成的代价。生成复杂性只有在相同划分上实测才能权衡。 |
-| What does a prefix mean clinically? | *A prefix is a learned grouping of catalogue entries, and its clinical meaning needs independent evidence.* | 以前缀内的高置信 ATC 同类药对比例与随机对照比较，报告映射覆盖率。主编码器不读 ATC 类别，也不靠该结果挑码本。 |
-| Why shuffle entire paths? | *Shuffling which drug owns each path changes the groups while preserving the global tree and code lengths.* | 只给节点改名会保留原分组。四臂仍控制骨干、标签预算、解码预算和患者；固定药序下局部合法分支可能受药名分配影响，补做排序敏感性分析。 |
-| How do you prevent leakage? | *I will keep a patient on one side of the split and remove text that directly gives away the discharge list.* | 外层目标测试先锁定。用字段边界、时间和文本语境遮蔽处方抄录，移除标识，另做复制基线，比“只用诊断”和“经过筛查的全文”。保留确实可用的既往用药信息。 |
-| Does the bootstrap account for repeated visits? | *Yes. We will resample the patient and bring all eligible stays for that patient along together.* | 四组每轮用同一批患者。计划 2,000 次重抽、汇报 95% 区间，另列至少三个配对种子的波动。区间跨 0 时，当前结果允许两种方向；也看区间宽度和绝对效应。 |
-| What if the hierarchy looks sensible but scores do not improve? | *That would support a descriptive grouping while leaving the predictive benefit unconfirmed.* | 分层看源域少见药、同前缀错药、预测药数。即使两种药相近，互换一个目录名仍会同时产生一个漏报和一个多报。 |
-| What evidence have you personally checked? | *The synthetic prototype passes nineteen tests. All sixteen possible sets of the four fictional drugs round-trip under both mappings.* | 如果现场问具体例子，可讲 A、B 的末位消歧或多次就诊跟随同一患者。合成计数模型能验证流程，真实目录、训练好的 RQ-VAE、LLM 在 CDrugRed 上的结论仍待正式实验。可在答辩前亲自运行演示再用第一人称讲操作经历。 |
-| What if you cannot get the data, or the target group is too small? | *These are two different decision points. Access comes first, then feasibility within the approved data.* | 无授权时用合成材料验证流程，与导师商定获准数据来源后重新界定任务。若已有获准数据、只是主诊断队列不足，可做混合队列低标注实验；其结论限于编码和样本效率。 |
-| What milestones come after approval? | *First I will audit the labels and cohort sizes and establish a classifier baseline. Only then will I freeze the codes and run the transfer comparison.* | 中期计划将获准后第 1–2 周留给审计和基线，第 3–4 周留给目录编码和最小生成模型，第 5–7 周给核心四臂，第 8–10 周做错误分析和论文整理。这是取数之后的工作量估计，先用真实人数和算力试跑检查可行性。 |
-| Would a high score make the system safe to prescribe with? | *A high score would show closer agreement with recorded prescriptions in this evaluation.* | 药名重合无法评估适宜性、剂量、用药相互作用或患者结局。单中心回顾性样本也限定了外推范围。 |
+| Why are there 3,190 patients in the paper but 1,910 here? | The published total covers all competition splits. Our internal study uses the labelled file. | 官方合计 5,894 次住院。论文内部能取到药单的是训练文件 3,602 次。本地 A 榜的 570 次没有标签，B 榜文件未提供。 |
+| What exactly does the model know at prediction time? | We define a retrospective discharge-time task. | 输入为出院诊断和现病史，管理用 ID 排除。保留有上下文的既往用药，显式答案标题遮蔽规则在这两个字段命中 0 次，不能排除间接提示。 |
+| Why split patients and then score stays? | A patient can return, and each stay has its own recorded prescription. | 同一人复诊文字可能相似。按人隔离避免训练见到测试者的其他住院。每次住院有独立答案，两套基线对同一批样本评分。 |
+| How did you choose ten drugs and the threshold? | I chose both settings using validation composite scores. | 内部训练集学习词表、频数和回归权重，验证集比较候选设置，测试集仅用于固定设置后的评价。 |
+| Why does text do better, and where does it fail? | The text model can vary its predictions with the record. | 高频法对所有人输出相同。35 种测试药在内部训练标签中一次都没有出现，文本模型还有 41 次输出为空。总体差不能告诉我们哪个诊断或词造成提升。 |
+| What does “semantic” mean here? | It is a hypothesis about shared drug descriptions. | 药物标准名加可用且允许使用的成分经 BGE 得到向量。逐级编码其剩余差异。用独立 ATC 分类检查共享前缀的药对，同时报告能可靠映射的目录比例。 |
+| Why use a suffix and a constrained decoder? | Each finished sequence must resolve to exactly one catalogue entry. | 两种药可能选中相同量化码，后缀使其可逆。词典树只允许合法下一步，换药或停止都发生在完整药物边界。合法药名仍有可能预测错。 |
+| Why shuffle whole paths? | The shuffle keeps the tree and changes which drugs share prefixes. | 只把所有树节点改名，会保留药与药的分组关系。完整路径重分后，树形、可用路径数、长度仍一致。用同骨干直接生成药名和每药单一编号可再检验其他替代解释。 |
+| Why thirty-two, and which disease is the target? | The target budget will follow the cohort audit. | 32 来自早期少样本举例和合成程序。严格原样匹配训练主诊断，“2型糖尿病”有 181 人，“高血压”有 11 人；同义名称尚待归并。目标训练、验证、独立测试各需核对人数。 |
+| What if one person has both diagnoses? | Eligibility follows the primary diagnosis for each stay, with patient-level exclusion from the source. | 只要其某次住院以目标疾病为主诊断，该患者的全部住院退出源组。目标评估只收其符合定义的目标就诊；另做更严格的共病排除。 |
+| How will you know that transfer helped? | I will compare the two within-row changes and both final scores. | 学得路径的源训练增益减去置换路径的增益，主指标为平均 Jaccard。即使增益差为正，也可能两行都降分。按目标患者配对重抽样，每人所有合格住院和四种预测一起抽。 |
+| What can you conclude clinically? | The endpoint is agreement with historical drug names at one centre. | 临床适宜性、剂量、安全性和疗效都需要其他证据。主诊断队列迁移仍在同一家医院。若合格目标样本太少，先完成混合队列的编码和预测对照。 |
 
-## 四　按 PSP408 评分要求排练
+## 最后一次排练
 
-单页海报最多讲 **5 分钟**，随后由评委提问 **10–15 分钟**。文件指定在第二学年第一学期第 14 周周一 **09:00** 前经 **Learning Mall** 提交，口头展示及问答安排在该学期考试周、校内进行。该项占课程总评 **10%**。规则给的是教学周，具体公历日期与场次以学校安排为准。[课程评分原件，第 1 页](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>)
+课程将海报内容、设计、口述和问答分别计 **40%、20%、20%、20%**。单页陈述上限 **5 分钟**，随后问答 **10–15 分钟**。请同学先不看文字，指认患者在哪里分、哪两个分数已经测得、哪里是四组待测条件。然后脱稿讲一遍，在 4 分 45 秒左右收尾。最后请对方任选表中两问，其中一问从分母、研究边界或失败情形继续追问。[课程评分细则](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>) · [课程模板](../references/psp408/InterimPoster_Template.ppt)
 
-| 分项 | 高分描述关注的能力 | 排练时怎样检验 |
-| --- | --- | --- |
-| 海报内容 40% | 研究问题有意义和挑战，方法选择有理由，中期里程碑有证据，主要风险和后续计划现实。 | 请同学在听完后说出“为什么打乱路径”和“拿到数据后的第一项决定”。对每个完成时动词问自己，证据在哪里？ |
-| 海报设计 20% | 图文平衡，版面易读，核心信息能从远处辨认，空间使用有效。 | 把一页完整投到屏幕，从房间后部看。请第一次看到的人指出“研究问题、方法图、进展”各在哪里。 |
-| 口头报告 20% | 结构、流畅度、时间控制，对已学内容和进展有批判性反思，高分描述强调脱稿。 | 计时一次；第二次收起讲稿。让同学在中途指向任意一块，再从那一块接着讲。保留关于增益差的反思。 |
-| 回答问题 20% | 回答及时、准确，能处理追问并展示独立判断。 | 随机抽四题。先用 15 秒答题，再用一个 20 秒的实例或检查方法支撑。遇到未知人数，明确说出如何获知。 |
-
-分项及评分措辞依据[课程评分原件，第 2–3 页](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>)。模板要求摘要为一段，关键词可省略，参考文献和致谢可选。提交前请确认姓名、学号、学院和导师英文写法，重导出 PDF，打开导出件核对单页、可读性及边缘完整。[原始海报模板](../references/psp408/InterimPoster_Template.ppt)
+本项占课程总评 10%。课程文件写明，第二学年第一学期第 14 周周一上午 9 点前通过 Learning Mall 提交，口述与问答安排在本学期考试周、校内进行。具体公历日期和场次以学校通知为准。[课程安排](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>)
