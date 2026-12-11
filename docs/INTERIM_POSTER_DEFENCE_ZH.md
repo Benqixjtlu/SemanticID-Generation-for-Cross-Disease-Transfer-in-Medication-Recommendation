@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 标题下的 Abstract | 从“病史提到的药，出院时一定会带吗？”讲到药物怎样编号、怎样检验共享编号的作用 | 缬沙坦的例子解释了为什么要从整份病历判断本次药单。接着讲项目设计：让相近药物共享编号开头，比较其他病组的病例能否帮到样本较少的目标病组，再打乱编号做对照。 |
 | 左上的患者划分 | 从有标签的 1,910 人、3,602 次住院沿色带读到三个去向 | 同一个人的全部就诊一起移动。以人为单位，70% 用来学，10% 用来选设置，20% 用来评分。A 榜没有公开药单，单独留存。 |
-| 右上的实测结果 | 每项指标先看高频药，再看病历文本分类器 | 两者都在同一批 382 位留出患者、730 次住院上评分。即使每次都报最常见的十种药也会命中一些，按病历逐药打分更准。 |
+| 右上的三条基线 | 颜色对应 Jaccard 和 F1；实心柱是留出测试成绩，斜纹柱是手算示例 | 高频药和文本分类器已在同一批 382 位患者、730 次住院上评分。Qwen 的斜纹柱用三对虚构药单演示评分。正式实验将通过 LoRA 教 Qwen 直接写药名，再用这 730 次住院评估。 |
 | 中部左侧的 BGE | 从药名“甲钴胺”读到分词，再看 512 维向量的开头 | BGE 是冻结的文本嵌入模型。词表里的整数帮助模型找到每个字的初始表示。模型结合整条描述，最后用 512 个小数表示一种药。 |
 | 中部右侧的 RQ-VAE | 顺着 116、36、6 读剩余量，再看第三层代表如何从 10 调到 7 | 上半例解释怎样选码，下半例解释怎样学习。把挑中的代表加起来还原输入，和原向量比较，误差提供训练信号。这里的一维数值是教学示例。 |
 | 方法区底部 | 按后缀查回唯一药名，再从患者病历走向预测药单 | 固定全目录的“药名 ↔ 编号”表。训练 Qwen 时才用到患者病历和历史药单。测试时，它沿合法路径生成并查回药名。 |
@@ -17,12 +17,17 @@
 
 ### 用两个数字解释结果
 
-内部测试每次住院独立计分。若记录为 `{A,C}`，假设模型给出 `{B,C,D}`，交集有 C 一个，合起来有四种，所以 Jaccard 是 1/4。F1 是两倍命中数除以两张药单长度之和，即 2/5。先分别对 730 次住院取均值，再把平均 Jaccard 和平均 F1 取算术平均，就得到海报里的 composite。一次住院不论药单长短，在最终平均中权重相同。
+内部测试每次住院独立计分。若记录为 `{A,C}`，假设模型给出 `{B,C,D}`，交集有 C 一个，合起来有四种，所以 Jaccard 是 1/4。F1 是两倍命中数除以两张药单长度之和，即 2/5。海报上的条形分别表示这两项指标在 730 次住院上的平均值，每次住院权重相同。下表另保留两项均值，供被问到赛题综合分时查阅。
 
 | 固定后进入测试的设置 | 平均 Jaccard | 平均 F1 | 综合分 |
 | --- | ---: | ---: | ---: |
 | 从内部训练药单数频次，每次报相同的前 10 种 | 0.1207 | 0.2003 | 0.1605 |
 | 用病历的 2–4 字符片段做 TF–IDF，逐药逻辑回归，统一阈值 0.15 | 0.2393 | 0.3487 | 0.2940 |
+| Qwen2.5-1.5B-Instruct 用 LoRA 微调，直接写中文标准药名 | 待实测 | 待实测 | 待实测 |
+
+海报第三行用一组手算例子演示这两个指标。三对虚构药单分别命中 0/2、1/4、1/2（命中药数 / 两张清单合计的不同药数），各自的 Jaccard 为 0、1/4、1/2，F1 为 0、2/5、2/3。平均后为 **0.2500 和 0.3556**。这组数字只说明如何评分；Qwen 在真实患者上的表现要由留出测试确定。
+
+获得正式结果后，在 PowerPoint 的“图表设计 → 编辑数据”中将 B4、C4 替换为 730 次留出住院的平均 Jaccard、平均 F1，将 A4 改为“Qwen direct names”。把第三行两个数据点恢复为各系列的实心填充，同步更新图例、注释与讲稿，再导出 PDF。
 
 综合分绝对差约 **+0.1336**，由未四舍五入的两个分数相减得到。0.2940 是集合指标，不能读成“29.4% 的病人开药正确”。测试中有 35 种药、61 个标签事件从未在内部训练标签中出现。文本模型有 41 次给出空药单，全部计入评分。现在可以说，**在这一次患者划分下，病历文字提供了超过药物总体频次的预测信息**。两种基线都没有用语义编号。完整分母与复核入口见蓝图第二节。[真实数据与基线](MASTER_THESIS_RESEARCH_BLUEPRINT.md)
 
@@ -38,9 +43,9 @@
 
 > I started with the labelled competition file. It contains 3,602 stays from 1,910 patients. One patient can return several times, so I kept all stays for each person together. I used 70 percent of patients for training, 10 percent for validation and 20 percent for testing. The model reads the discharge diagnoses and the history of present illness. I keep the recorded drug list separately as the answer.
 
-**1:25–2:12　指向两条基线在同一批患者上的结果**
+**1:25–2:12　先读两条实测结果，再解释第三条 Qwen 基线**
 
-> The first baseline predicts the ten most frequent training drugs for everyone. The second reads short character sequences in the Chinese record and scores each drug. Validation determined how many drugs to report or where to set the threshold. On the same 730 test stays, their composite scores were 0.1605 and 0.2940. This tells us how much a simple text model can recover on this split. It gives the proposed model a concrete comparison.
+> On 730 test stays, the ten most common drugs gave a mean Jaccard of 0.1207. The text classifier reached 0.2393. These are the solid bars. The hatched Qwen bars illustrate how we score a drug list, using three synthetic examples. The actual Qwen baseline will learn to write standard drug names directly. Comparing that model with the same Qwen trained to write codes will tell us whether changing the output helps on held-out stays.
 
 **2:12–3:15　从左往右走一遍方法图**
 
@@ -56,7 +61,7 @@
 
 ### 只剩 30 秒时
 
-> I predict the drugs recorded at discharge from a Chinese hospital record. On 730 held-out stays, a text classifier scored 0.2940 against 0.1605 for common drugs. Next I will give drugs shared code prefixes, shuffle whole paths as a control, and compare how much each mapping gains from training on other diagnosis groups. All four models will use the same target patients.
+> I predict the drugs recorded at discharge. On 730 held-out stays, reading the notes raised mean Jaccard from 0.1207 to 0.2393. Next I will fine-tune Qwen to write drug names directly, then compare it with Qwen writing drug codes. I will test whether the learned codes help more than shuffled codes when training first on other diagnoses.
 
 ## 评委可能怎样追问
 
@@ -79,6 +84,6 @@
 
 ## 最后一次排练
 
-课程将海报内容、设计、口述和问答分别计 **40%、20%、20%、20%**。单页陈述上限 **5 分钟**，随后问答 **10–15 分钟**。请同学先不看文字，指认患者在哪里分、哪两个分数已经测得、哪里是四组待测条件。然后脱稿讲一遍，在 4 分 45 秒左右收尾。最后请对方任选表中两问，其中一问从分母、研究边界或失败情形继续追问。[课程评分细则](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>) · [课程模板](../references/psp408/InterimPoster_Template.ppt)
+课程将海报内容、设计、口述和问答分别计 **40%、20%、20%、20%**。单页陈述上限 **5 分钟**，随后问答 **10–15 分钟**。请同学先不看讲稿，指认数据在哪里按患者划分、右上三条基线中哪两条有实测分数，以及左下四格将检验什么。然后脱稿讲一遍，在 4 分 45 秒左右收尾。最后请对方任选表中两问，其中一问从分母、研究边界或失败情形继续追问。[课程评分细则](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>) · [课程模板](../references/psp408/InterimPoster_Template.ppt)
 
 本项占课程总评 10%。课程文件写明，第二学年第一学期第 14 周周一上午 9 点前通过 Learning Mall 提交，口述与问答安排在本学期考试周、校内进行。具体公历日期和场次以学校通知为准。[课程安排](<../references/psp408/PSP408 Interim Poster Presentation Marking Guidelines 26-27.pdf>)

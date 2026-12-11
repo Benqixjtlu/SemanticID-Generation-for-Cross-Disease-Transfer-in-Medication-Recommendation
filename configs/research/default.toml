@@ -1,0 +1,19 @@
+schema_version = 1
+project_root = "../.."
+prepare_dir = "data/cdrugred/processed/20261208T074433Z-e89326f2"
+catalogue_file = "data/cdrugred/raw/候选药物列表.json"
+work_root = "data/cdrugred/work"
+model_lock = "data/cdrugred/work/models/models.lock.json"
+
+[sft]
+context_tokens = 2048
+answer_tokens = 256
+max_drugs = 64
+micro_batch = 1
+gradient_accumulation = 8
+learning_rate = 0.0002
+max_epochs_mixed = 3
+lora_r = 8
+lora_alpha = 16
+lora_dropout = 0.05
+decode = "greedy"

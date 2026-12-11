@@ -15,7 +15,7 @@
 | 我正在做什么 | 优先使用的材料 |
 | --- | --- |
 | 从基础串起整个项目 | `docs/MASTER_THESIS_RESEARCH_BLUEPRINT.md` 是现行设计入口，涵盖 CDrugRed 真实数据、混合队列基线、药物编号与后续跨病组实验。 |
-| 对照中期材料理解病例 | `docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md` 从公开病例讲到真实患者划分、两条实测基线，以及用共享编号检验迁移的设计。 |
+| 对照中期材料理解病例 | `docs/INTERIM_PROJECT_WALKTHROUGH_ZH.md` 从公开病例讲到患者划分、两条实测基线、待微调的 Qwen 直接药名基线，以及用共享编号检验迁移的设计。海报图按方法展示平均 Jaccard 和平均 F1。 |
 | 查看或修改中期展示成品 | `docs/poster/PSP408_Interim_Poster.pptx` 是可编辑单页英文成品，备注区收录英文讲稿。同目录同名 PDF 用于展示或打印。 |
 | 排练和应对追问 | `docs/INTERIM_POSTER_DEFENCE_ZH.md` 含中文读图路线、435 词分段英文讲稿、30 秒备用稿、14 道模拟问答与评分要求。海报中部有单药 BGE 实测和 RQ-VAE 手算训练示例，下方四格用同一批目标患者说明四种待测训练方案。 |
 | 核对原始要求 | `references/psp408/` 中的评分 PDF 和旧版 PPT 模板；`references/chip2025/` 中的赛事速读。海报为单页，讲述最多 5 分钟，随后 10–15 分钟问答。内容、设计、讲述、问答分别占 40%、20%、20%、20%。 |
